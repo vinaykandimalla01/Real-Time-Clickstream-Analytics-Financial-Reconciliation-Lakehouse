@@ -1,0 +1,424 @@
+version: "3.9"
+
+services:
+
+###############################################################################
+# KAFKA BROKER 1
+###############################################################################
+
+  kafka-1:
+    image: confluentinc/cp-kafka:8.2.1
+    container_name: kafka-1
+    hostname: kafka-1
+    restart: unless-stopped
+
+    ports:
+      - "9092:9092"
+
+    environment:
+      CLUSTER_ID: D8WXhHdORAGvdqVL8hprPA
+
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+
+      KAFKA_CONTROLLER_QUORUM_VOTERS: >
+        1@kafka-1:29093,
+        2@kafka-2:29093,
+        3@kafka-3:29093
+
+      KAFKA_LISTENERS: >
+        PLAINTEXT://kafka-1:29092,
+        CONTROLLER://kafka-1:29093,
+        PLAINTEXT_HOST://0.0.0.0:9092
+
+      KAFKA_ADVERTISED_LISTENERS: >
+        PLAINTEXT://kafka-1:29092,
+        PLAINTEXT_HOST://localhost:9092
+
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: >
+        CONTROLLER:PLAINTEXT,
+        PLAINTEXT:PLAINTEXT,
+        PLAINTEXT_HOST:PLAINTEXT
+
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+
+      KAFKA_DEFAULT_REPLICATION_FACTOR: 3
+      KAFKA_MIN_INSYNC_REPLICAS: 2
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
+
+      KAFKA_NUM_PARTITIONS: 3
+
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+
+    volumes:
+      - kafka1-data:/var/lib/kafka/data
+
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "kafka-topics --bootstrap-server localhost:9092 --list >/dev/null 2>&1"
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 120s
+
+    networks:
+      - lakehouse-network
+
+###############################################################################
+# KAFKA BROKER 2
+###############################################################################
+
+  kafka-2:
+    image: confluentinc/cp-kafka:8.2.1
+    container_name: kafka-2
+    hostname: kafka-2
+    restart: unless-stopped
+
+    ports:
+      - "9093:9092"
+
+    environment:
+      CLUSTER_ID: D8WXhHdORAGvdqVL8hprPA
+
+      KAFKA_NODE_ID: 2
+      KAFKA_PROCESS_ROLES: broker,controller
+
+      KAFKA_CONTROLLER_QUORUM_VOTERS: >
+        1@kafka-1:29093,
+        2@kafka-2:29093,
+        3@kafka-3:29093
+
+      KAFKA_LISTENERS: >
+        PLAINTEXT://kafka-2:29092,
+        CONTROLLER://kafka-2:29093,
+        PLAINTEXT_HOST://0.0.0.0:9092
+
+      KAFKA_ADVERTISED_LISTENERS: >
+        PLAINTEXT://kafka-2:29092,
+        PLAINTEXT_HOST://localhost:9093
+
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: >
+        CONTROLLER:PLAINTEXT,
+        PLAINTEXT:PLAINTEXT,
+        PLAINTEXT_HOST:PLAINTEXT
+
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+
+      KAFKA_DEFAULT_REPLICATION_FACTOR: 3
+      KAFKA_MIN_INSYNC_REPLICAS: 2
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
+
+      KAFKA_NUM_PARTITIONS: 3
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+
+    volumes:
+      - kafka2-data:/var/lib/kafka/data
+
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "kafka-topics --bootstrap-server localhost:9092 --list >/dev/null 2>&1"
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 120s
+
+    networks:
+      - lakehouse-network
+
+###############################################################################
+# KAFKA BROKER 3
+###############################################################################
+
+  kafka-3:
+    image: confluentinc/cp-kafka:8.2.1
+    container_name: kafka-3
+    hostname: kafka-3
+    restart: unless-stopped
+
+    ports:
+      - "9094:9092"
+
+    environment:
+      CLUSTER_ID: D8WXhHdORAGvdqVL8hprPA
+
+      KAFKA_NODE_ID: 3
+      KAFKA_PROCESS_ROLES: broker,controller
+
+      KAFKA_CONTROLLER_QUORUM_VOTERS: >
+        1@kafka-1:29093,
+        2@kafka-2:29093,
+        3@kafka-3:29093
+
+      KAFKA_LISTENERS: >
+        PLAINTEXT://kafka-3:29092,
+        CONTROLLER://kafka-3:29093,
+        PLAINTEXT_HOST://0.0.0.0:9092
+
+      KAFKA_ADVERTISED_LISTENERS: >
+        PLAINTEXT://kafka-3:29092,
+        PLAINTEXT_HOST://localhost:9094
+
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: >
+        CONTROLLER:PLAINTEXT,
+        PLAINTEXT:PLAINTEXT,
+        PLAINTEXT_HOST:PLAINTEXT
+
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+
+      KAFKA_DEFAULT_REPLICATION_FACTOR: 3
+      KAFKA_MIN_INSYNC_REPLICAS: 2
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
+
+      KAFKA_NUM_PARTITIONS: 3
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+
+    volumes:
+      - kafka3-data:/var/lib/kafka/data
+
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "kafka-topics --bootstrap-server localhost:9092 --list >/dev/null 2>&1"
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 120s
+
+    networks:
+      - lakehouse-network
+
+###############################################################################
+# KAFKA UI
+###############################################################################
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: kafka-ui
+    restart: unless-stopped
+
+    depends_on:
+      kafka-1:
+        condition: service_healthy
+      kafka-2:
+        condition: service_healthy
+      kafka-3:
+        condition: service_healthy
+
+    ports:
+      - "8080:8080"
+
+    environment:
+      KAFKA_CLUSTERS_0_NAME: local-kraft-cluster
+
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: >
+        kafka-1:29092,
+        kafka-2:29092,
+        kafka-3:29092
+
+      KAFKA_CLUSTERS_0_PROPERTIES_SECURITY_PROTOCOL: PLAINTEXT
+
+    networks:
+      - lakehouse-network
+
+###############################################################################
+# POSTGRESQL
+###############################################################################
+
+  postgres:
+    image: postgres:16
+    container_name: postgres-db
+    hostname: postgres-db
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ecommerce_db
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U postgres -d ecommerce_db"
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+    networks:
+      - lakehouse-network
+
+###############################################################################
+# PGADMIN
+###############################################################################
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: pgadmin
+    restart: unless-stopped
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@lakehouse.com
+      PGADMIN_DEFAULT_PASSWORD: admin123
+
+    ports:
+      - "5050:80"
+
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+
+    networks:
+      - lakehouse-network
+
+###############################################################################
+# MASTER BOOTSTRAP
+###############################################################################
+
+  master-bootstrap:
+
+    build:
+      context: .
+      dockerfile: Master_orchestrator/Dockerfile
+
+    container_name: master-bootstrap
+
+    restart: "no"
+
+    depends_on:
+
+      postgres:
+        condition: service_healthy
+
+    environment:
+
+      APPLICATION_ENV: docker
+
+      POSTGRES_HOST: postgres-db
+      POSTGRES_PORT: 5432
+      POSTGRES_DATABASE: ecommerce_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+
+      KAFKA_BOOTSTRAP_SERVERS: >
+        kafka-1:29092,
+        kafka-2:29092,
+        kafka-3:29092
+
+    networks:
+      - lakehouse-network
+
+###############################################################################
+# GENERATOR RUNTIME
+###############################################################################
+
+  generator-runtime:
+
+    build:
+      context: .
+      dockerfile: master_data/Dockerfile
+
+    container_name: generator-runtime
+
+    restart: unless-stopped
+
+    depends_on:
+
+      postgres:
+        condition: service_healthy
+
+      kafka-1:
+        condition: service_healthy
+
+      kafka-2:
+        condition: service_healthy
+
+      kafka-3:
+        condition: service_healthy
+
+      master-bootstrap:
+        condition: service_completed_successfully
+
+    environment:
+
+      APPLICATION_ENV: docker
+
+      POSTGRES_HOST: postgres-db
+      POSTGRES_PORT: 5432
+      POSTGRES_DATABASE: ecommerce_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+
+      KAFKA_BOOTSTRAP_SERVERS: >
+        kafka-1:29092,
+        kafka-2:29092,
+        kafka-3:29092
+
+    networks:
+      - lakehouse-network
+
+
+###############################################################################
+# PERSISTENT VOLUMES
+###############################################################################
+
+volumes:
+
+  kafka1-data:
+
+  kafka2-data:
+
+  kafka3-data:
+
+  postgres-data:
+
+  pgadmin-data:
+
+###############################################################################
+# NETWORK
+###############################################################################
+
+networks:
+
+  lakehouse-network:
+
+    driver: bridge
